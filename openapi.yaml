@@ -1,0 +1,321 @@
+openapi: 3.0.3
+info:
+  title: Energy System REST API
+  description: API для об'єктів енергосистеми - генератор, мережа, споживач, датчик
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Локальний сервер
+
+paths:
+  /api/generators:
+    get:
+      summary: Список усіх генераторів
+      tags: [Generators]
+      responses:
+        '200':
+          description: Успішна відповідь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratorListResponse'
+    post:
+      summary: Створити генератор
+      tags: [Generators]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Generator'
+      responses:
+        '201':
+          description: Генератор створено
+        '400':
+          description: Невірний запит
+        '409':
+          description: Генератор вже існує
+
+  /api/generators/{id}:
+    get:
+      summary: Отримати генератор за ID
+      tags: [Generators]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Успішна відповідь
+        '404':
+          description: Генератор не знайдено
+    delete:
+      summary: Видалити генератор
+      tags: [Generators]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Генератор видалено
+        '404':
+          description: Генератор не знайдено
+
+  /api/networks:
+    get:
+      summary: Список усіх мереж
+      tags: [Networks]
+      responses:
+        '200':
+          description: Успішна відповідь
+    post:
+      summary: Створити мережу
+      tags: [Networks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Network'
+      responses:
+        '201':
+          description: Мережу створено
+        '400':
+          description: Невірний запит
+        '409':
+          description: Мережа вже існує
+
+  /api/networks/{id}:
+    get:
+      summary: Отримати мережу за ID
+      tags: [Networks]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Успішна відповідь
+        '404':
+          description: Мережа не знайдена
+    delete:
+      summary: Видалити мережу
+      tags: [Networks]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Мережу видалено
+        '404':
+          description: Мережа не знайдена
+
+  /api/consumers:
+    get:
+      summary: Список усіх споживачів
+      tags: [Consumers]
+      responses:
+        '200':
+          description: Успішна відповідь
+    post:
+      summary: Створити споживача
+      tags: [Consumers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Consumer'
+      responses:
+        '201':
+          description: Споживача створено
+        '400':
+          description: Невірний запит
+        '409':
+          description: Споживач вже існує
+
+  /api/consumers/{id}:
+    get:
+      summary: Отримати споживача за ID
+      tags: [Consumers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Успішна відповідь
+        '404':
+          description: Споживач не знайдено
+    delete:
+      summary: Видалити споживача
+      tags: [Consumers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Споживача видалено
+        '404':
+          description: Споживач не знайдено
+
+  /api/sensors:
+    get:
+      summary: Список усіх датчиків
+      tags: [Sensors]
+      responses:
+        '200':
+          description: Успішна відповідь
+    post:
+      summary: Створити датчик
+      tags: [Sensors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sensor'
+      responses:
+        '201':
+          description: Датчик створено
+        '400':
+          description: Невірний запит
+        '409':
+          description: Датчик вже існує
+
+  /api/sensors/{id}:
+    get:
+      summary: Отримати датчик за ID
+      tags: [Sensors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Успішна відповідь
+        '404':
+          description: Датчик не знайдено
+    delete:
+      summary: Видалити датчик
+      tags: [Sensors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Датчик видалено
+        '404':
+          description: Датчик не знайдено
+
+components:
+  schemas:
+    APIResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+        error:
+          type: string
+        message:
+          type: string
+
+    Generator:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        power_mw:
+          type: number
+        type:
+          type: string
+          enum: [thermal, hydro, solar, wind]
+        location:
+          type: string
+        is_active:
+          type: boolean
+
+    GeneratorListResponse:
+      allOf:
+        - $ref: '#/components/schemas/APIResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Generator'
+
+    Network:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        voltage_kv:
+          type: number
+        length_km:
+          type: number
+        max_load_mw:
+          type: number
+
+    Consumer:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        power_mw:
+          type: number
+        category:
+          type: string
+          enum: [industrial, residential, commercial]
+        network_id:
+          type: string
+
+    Sensor:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [power, voltage, current, temperature]
+        value:
+          type: number
+        unit:
+          type: string
+        object_id:
+          type: string
